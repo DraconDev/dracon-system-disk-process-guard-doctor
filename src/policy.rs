@@ -333,6 +333,12 @@ pub(crate) struct GuardPolicy {
     // applied. Zero leaves profile generations untouched.
     #[serde(default = "default_nix_keep_generations")]
     pub(crate) nix_keep_generations: u32,
+    // ADDED 2026-12-25: minimum hours between AUTOMATIC store GCs. The GC
+    // rode the generic cleanup cadence (every ~12 min above 80% disk) and
+    // removed unrooted paths other tools had fetched a minute earlier. Zero
+    // restores "every cleanup pass"; critical disk always bypasses it.
+    #[serde(default = "default_nix_gc_min_interval_hours")]
+    pub(crate) nix_gc_min_interval_hours: u64,
     // ADDED 2026-10-27 (nitpicky disk cleaner): orphaned git scratch files
     // inside `.git/objects` — `tmp_pack_*`/`tmp_idx_*`/`tmp_obj_*` left by
     // interrupted or concurrent `git gc`/`repack` runs. The 2026-10-26 disk
@@ -661,6 +667,7 @@ impl Default for GuardPolicy {
             clean_nix_garbage: default_true(),
             clean_node_modules: default_true(),
             nix_keep_generations: 5,
+            nix_gc_min_interval_hours: default_nix_gc_min_interval_hours(),
             git_temp_min_age_hours: default_git_temp_min_age_hours(),
             dead_swapfile_candidates: default_dead_swapfile_candidates(),
             stray_scan_roots: default_stray_scan_roots(),
@@ -1305,6 +1312,10 @@ pub(crate) fn default_nix_keep_generations() -> u32 {
     5
 }
 
+pub(crate) fn default_nix_gc_min_interval_hours() -> u64 {
+    24
+}
+
 /// Hours a git scratch file must be untouched before it is deletable.
 pub(crate) fn default_git_temp_min_age_hours() -> u64 {
     6
@@ -1463,6 +1474,8 @@ pub(crate) const SENTINEL_ZERO_KNOBS: &[&str] = &[
     "reap_report_max_cpu_seconds",
     // 0 = keep no Nix generations (delete everything prunable).
     "nix_keep_generations",
+    // 0 = automatic Nix GC on every cleanup pass (no minimum interval).
+    "nix_gc_min_interval_hours",
     // 0 = eligible immediately (live-git check still applies).
     "git_temp_min_age_hours",
 ];

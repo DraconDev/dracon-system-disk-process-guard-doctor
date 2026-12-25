@@ -212,6 +212,19 @@ fn isolated_scope(group: &str) -> Result<&str, String> {
     Ok(unit)
 }
 
+/// The quota lands on the WHOLE scope, and a `tmux-spawn-*` scope is a whole
+/// terminal: capping one busy child throttled the agent, its shell and its
+/// tests together (2026-12-25: seven live sessions at half a core of 16, one
+/// throttled in 98% of periods). That frees no memory and makes the work hold
+/// its memory longer. Only a scope nobody is attached to any more may be
+/// capped — the same proof the pressure reaper needs; unreadable = live.
+pub(crate) fn refuse_live_session(proc_root: &Path, pid: i32) -> Result<(), String> {
+    if crate::reap::session_still_anchored(proc_root, pid) {
+        return Err("scope belongs to a live session; only abandoned workloads are capped".into());
+    }
+    Ok(())
+}
+
 fn group_members(group: &str) -> Result<Vec<i32>, String> {
     isolated_scope(group)?;
     let dir = Path::new("/sys/fs/cgroup").join(group.trim_start_matches('/'));
@@ -324,6 +337,7 @@ pub(crate) async fn cap_with_duration(
         crate::parse_cgroup_rel_path(&cg).ok_or("invalid process cgroup")?
     );
     let unit = isolated_scope(&group)?.to_string();
+    refuse_live_session(Path::new("/proc"), pid)?;
     for member in group_members(&group)? {
         if member == std::process::id() as i32 {
             return Err("refusing to cap the guard's own unit".into());
@@ -346,6 +360,7 @@ pub(crate) async fn cap_with_duration(
             if !members.contains(&pid) {
                 return Err("workload left sampled scope".into());
             }
+            refuse_live_session(Path::new("/proc"), pid)?;
             for member in members {
                 let name = std::fs::read_to_string(format!("/proc/{member}/comm"))
                     .map_err(|e| e.to_string())?;

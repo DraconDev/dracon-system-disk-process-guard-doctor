@@ -41,7 +41,7 @@
 #     trash_min_age_days, rust_target_action_min_age_days,
 #     stash_ttl_days,
 #     reap_report_min_idle_hours, reap_report_max_cpu_seconds,
-#     nix_keep_generations, relocate_min_age_days. The list is pinned by a
+#     nix_keep_generations, nix_gc_min_interval_hours, relocate_min_age_days. The list is pinned by a
 #     test (`sentinel_zero_knobs_are_never_clamped`) so it cannot drift.
 #
 #   NOT LISTED ABOVE, but still bounded: cap_offenders_cpu_percent has a
@@ -315,6 +315,10 @@ docker_prune_all = false
 clean_package_caches = false
 clean_trash = false
 clean_nix_garbage = false
+# Minimum hours between automatic store GCs. A GC deletes anything not rooted,
+# including paths another tool fetched moments ago. 0 = every cleanup pass.
+# Ignored at disk_critical_percent. `guard clean --nix` is never limited.
+nix_gc_min_interval_hours = 24
 nix_keep_generations = 5            # Generations to retain (0 keeps none — deletes everything prunable).
 
 # ADDED 2026-09-09 (audit F48): knobs that exist in code with live defaults

@@ -5939,7 +5939,15 @@ async fn run_auto_cleanup(
         }
     }
 
-    if guard.clean_nix_garbage {
+    if guard.clean_nix_garbage
+        && nix_gc::automatic_gc_admitted(
+            &crate::expand_tilde(nix_gc::GC_STAMP),
+            guard.nix_gc_min_interval_hours,
+            used >= guard.disk_critical_percent,
+            apply,
+            SystemTime::now(),
+        )
+    {
         match clean_nix_garbage(
             guard.nix_keep_generations,
             apply,

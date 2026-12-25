@@ -538,7 +538,8 @@ quiet and non-destructive:
   multi-signal pressure state persists `memory_pressure_sustain_secs`
   (120 s). Swap occupancy alone is **not** pressure — low available memory
   and/or PSI/swap-in thrash is required. Hard CPU caps
-  (`cap_offenders_cpu_percent`) are off by default.
+  (`cap_offenders_cpu_percent`) are off by default and only ever apply to
+  abandoned job scopes, never to a terminal session that is still in use.
 - **Swap-aware memory offenders**: the existing process scan measures swap
   before selecting the five largest resident-plus-swapped footprint lower
   bounds, so mostly swapped processes cannot disappear behind an RSS-first

@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > is the canonical record.
 
 ## [Unreleased]
+
+### Fixed
+
+- **CPU caps no longer throttle live agent sessions.** `cap_offenders_cpu_percent` caps a whole scope, and a `tmux-spawn-*` scope is a whole terminal: one busy child put the agent, its shell and its tests on half a core for up to an hour. A scope whose launching session is alive is now refused (re-checked right before the quota is applied); only abandoned workloads are capped.
+- **The automatic Nix store GC no longer runs on every cleanup pass** (about every 12 minutes above 80% disk), where it removed unrooted paths other tools had just fetched. It runs at most once per `nix_gc_min_interval_hours`, across guard restarts, and logs when it starts. Critical disk usage bypasses the interval.
+
+### Added
+
+- `nix_gc_min_interval_hours` (default 24; 0 = every cleanup pass, the old behaviour).
+
 ## [0.112.54] - 2026-12-10
 
 ### Changed

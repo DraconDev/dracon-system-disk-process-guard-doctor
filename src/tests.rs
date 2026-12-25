@@ -5603,3 +5603,35 @@ fn sweep_stranded_oom_descendants_restores_a_released_roots_children() {
 
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn automatic_nix_gc_runs_once_per_interval_and_survives_a_restart() {
+    use crate::nix_gc::automatic_gc_admitted as admitted;
+    let dir = tempfile::tempdir().expect("tempdir");
+    let stamp = dir.path().join("state/nix-gc.last");
+    let now = SystemTime::now();
+    let hours = |h: u64| now + Duration::from_secs(h * 3600);
+
+    assert!(admitted(&stamp, 24, false, false, now), "dry run");
+    assert!(!stamp.exists(), "a dry run must not consume the interval");
+
+    assert!(admitted(&stamp, 24, false, true, now), "first run");
+    // Only the file carries the state, as after a guard restart.
+    assert!(!admitted(&stamp, 24, false, true, hours(1)));
+    assert!(!admitted(&stamp, 24, false, true, hours(23)));
+    assert!(admitted(&stamp, 24, true, true, hours(1)), "critical disk");
+    assert!(admitted(&stamp, 0, false, true, hours(1)), "0 = no interval");
+    assert!(admitted(&stamp, 24, false, true, hours(25)), "due again");
+}
+
+#[test]
+fn automatic_nix_gc_refuses_when_its_interval_cannot_be_recorded() {
+    use crate::nix_gc::automatic_gc_admitted as admitted;
+    let dir = tempfile::tempdir().expect("tempdir");
+    let blocker = dir.path().join("file");
+    fs::write(&blocker, b"").expect("blocker");
+    let stamp = blocker.join("nix-gc.last");
+    let now = SystemTime::now();
+    assert!(!admitted(&stamp, 24, false, true, now));
+    assert!(admitted(&stamp, 24, true, true, now), "critical disk");
+}

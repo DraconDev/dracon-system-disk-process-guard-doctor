@@ -1574,3 +1574,24 @@ fn an_unreadable_cgroup_fails_closed() {
     fs::remove_file(fx.root.join("4242").join("cgroup")).expect("rm cgroup");
     assert!(fx.orphan_scan(&policy()).is_empty());
 }
+
+#[test]
+fn a_cpu_cap_is_refused_for_a_live_session_and_allowed_for_an_abandoned_one() {
+    let live = Fixture::new("cap-live-session");
+    live.live_pane_shell(7100);
+    hot_orphan(&live, 4242);
+    // Neither the shell nor a parent-dead background job in its pane.
+    for pid in [7100, 4242] {
+        let err = crate::cpu_limit::refuse_live_session(&live.root, pid).unwrap_err();
+        assert!(err.contains("live session"), "{err}");
+    }
+
+    let gone = Fixture::new("cap-abandoned-session");
+    hot_orphan(&gone, 4242);
+    assert_eq!(
+        crate::cpu_limit::refuse_live_session(&gone.root, 4242),
+        Ok(())
+    );
+    // Unreadable cgroup: nothing is proven, so nothing is capped.
+    assert!(crate::cpu_limit::refuse_live_session(&gone.root, 999_999).is_err());
+}

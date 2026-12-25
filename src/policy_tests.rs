@@ -392,6 +392,7 @@ fn sentinel_zero_knob_list_matches_the_policy_fields() {
         "reap_report_min_idle_hours",
         "reap_report_max_cpu_seconds",
         "nix_keep_generations",
+        "nix_gc_min_interval_hours",
         "stash_expire_interval_secs",
         // ADDED 2026-10-27: 0 = git scratch files eligible immediately (the
         // live-git-process check still blocks every deletion).

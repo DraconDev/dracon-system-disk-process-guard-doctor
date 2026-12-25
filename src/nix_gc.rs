@@ -590,6 +590,64 @@ run scripts/prune-nix-system-profile.sh with sudo (user GC still runs)"
     Ok((reclaimed, cleaned))
 }
 
+/// Records when the guard last STARTED an automatic store GC (its mtime).
+/// A file, not an `Instant`: the cleanup task gets a scratch runtime state,
+/// and a guard restart must not re-arm the GC.
+pub(crate) const GC_STAMP: &str = "~/.local/state/dracon/nix-gc.last";
+
+/// May this cleanup pass run the automatic store GC?
+///
+/// A GC deletes every store path without a root, including one another tool
+/// fetched a minute ago (`nix build --no-link`, `nix shell`). On 2026-12-25 it
+/// removed a virtual-monitor binary in the middle of a live desktop test. So
+/// it runs at most once per interval, except at critical disk usage, where a
+/// full disk is the worse outcome.
+///
+/// The stamp is written BEFORE the GC so a failing GC cannot retry on every
+/// pass, and an unwritable stamp refuses: without it there is no interval.
+pub(crate) fn automatic_gc_admitted(
+    stamp: &Path,
+    min_interval_hours: u64,
+    disk_critical: bool,
+    apply: bool,
+    now: SystemTime,
+) -> bool {
+    if !apply {
+        return true;
+    }
+    if !disk_critical && min_interval_hours > 0 {
+        let last = std::fs::metadata(stamp).and_then(|m| m.modified()).ok();
+        // A stamp from the future (clock stepped back) counts as due.
+        let recent = last
+            .and_then(|last| now.duration_since(last).ok())
+            .is_some_and(|age| age.as_secs() < min_interval_hours.saturating_mul(3600));
+        if recent {
+            return false;
+        }
+    }
+    let written = stamp
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(stamp, b""));
+    match written {
+        Ok(()) => {
+            eprintln!("📦 Nix: automatic store GC starting");
+            true
+        }
+        Err(e) if disk_critical || min_interval_hours == 0 => {
+            eprintln!("⚠️ Nix GC stamp {} not written: {e}", stamp.display());
+            true
+        }
+        Err(e) => {
+            eprintln!(
+                "⚠️ Nix GC skipped: cannot record its interval in {}: {e}",
+                stamp.display()
+            );
+            false
+        }
+    }
+}
+
 /// Run nix-collect-garbage and retain the configured number of profile
 /// generations.
 pub(crate) async fn clean_nix_garbage(
