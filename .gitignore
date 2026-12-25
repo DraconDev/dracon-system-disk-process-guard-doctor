@@ -146,3 +146,8 @@ web/games/wip/football-forever/docs/audit/
 # skip-worktree bit that wedged index capture for 16h. Untracked
 # (blob stays in history for recovery); file stays on disk, ignored.
 pi-session-2026-10-28T15-44-14-957Z_01a1832e-f46b-76e7-80b3-2377bc0b4468.html
+# --- OPERATOR DECISION 2026-12-25 ---
+# These repositories are public. Agent session transcripts stay on this machine
+# (~/.local/share/dracon/session-logs); pi-session-* is already covered above.
+/codex-session-*.md
+/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]-[0-9]*-*.txt
