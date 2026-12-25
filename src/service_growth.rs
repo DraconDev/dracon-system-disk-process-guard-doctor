@@ -283,7 +283,7 @@ impl Tracker {
             row.baseline_swap_bytes = Some(baseline.swap);
             row.growth_bytes = Some(delta);
             row.growth_mib_per_min =
-                (elapsed > 0.0).then(|| delta as f64 / MIB as f64 * 60.0 / elapsed);
+                (elapsed > 0.0).then_some(delta as f64 / MIB as f64 * 60.0 / elapsed);
             let midpoint = baseline.at + Duration::from_secs_f64(elapsed / 2.0);
             // Balanced growth, not a dominant burst plus negligible drift:
             // each half contributes >= one quarter of BOTH the observed delta

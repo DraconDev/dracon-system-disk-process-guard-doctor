@@ -9009,7 +9009,6 @@ fn main() {
 }
 
 #[cfg(test)]
-#[cfg(test)]
 mod nix_current_generation_tests {
     use super::{
         nix_delete_generations_argv, nix_generations_referenced_by_closure,
@@ -9122,7 +9121,6 @@ mod nix_current_generation_tests {
     }
 }
 
-#[cfg(test)]
 #[cfg(test)]
 mod system_profile_spread_tests {
     use super::{
