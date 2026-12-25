@@ -2,7 +2,7 @@
 
 **Proactive disk space monitoring and automatic cleanup.** Disk, process, guard, doctor — local machine diagnostics and watchdog. Prevents "disk full" emergencies on development machines and servers.
 
-![Dracon System page: memory, disk, health checks and automatic clean-up](https://raw.githubusercontent.com/DraconDev/dracon-system-disk-process-guard-doctor/main/docs/status-output.png)
+![Dracon System page: memory, disk, health checks and automatic clean-up](https://raw.githubusercontent.com/DraconDev/dracon-system/main/docs/status-output.png)
 
 *Sample data, shown in the Dracon web console. The console is a separate app and is not included in this package; `dracon-system status` and `dracon-system doctor` give the same information in the terminal.*
 
@@ -25,8 +25,8 @@ for service use either copy it there or install from a checkout:
 
 ```bash
 # Clone the repo
-git clone https://github.com/DraconDev/dracon-system-disk-process-guard-doctor.git
-cd dracon-system-disk-process-guard-doctor
+git clone https://github.com/DraconDev/dracon-system.git
+cd dracon-system
 
 # Build (locked)
 cargo build --release --locked
@@ -684,8 +684,8 @@ at the top of `dracon-system.example.toml`.
 - `dracon-system.example.toml` — example config
 - `dracon-system-guard.service` — systemd user-service unit
 - `LICENSE`, `SECURITY.md`, `.gitignore`, `.github/` — repo metadata
-- Architecture + invariants: [`docs/SOURCE_OF_TRUTH.md`](https://github.com/DraconDev/dracon-system-disk-process-guard-doctor/blob/main/docs/SOURCE_OF_TRUTH.md)
-- Design notes: [`BLUEPRINT.md`](https://github.com/DraconDev/dracon-system-disk-process-guard-doctor/blob/main/BLUEPRINT.md)
+- Architecture + invariants: [`docs/SOURCE_OF_TRUTH.md`](https://github.com/DraconDev/dracon-system/blob/main/docs/SOURCE_OF_TRUTH.md)
+- Design notes: [`BLUEPRINT.md`](https://github.com/DraconDev/dracon-system/blob/main/BLUEPRINT.md)
 
 ## Relationship to the Monorepo
 

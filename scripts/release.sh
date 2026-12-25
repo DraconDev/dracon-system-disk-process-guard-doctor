@@ -371,7 +371,7 @@ if [[ "$REMOTE_URL" =~ github\.com[:/]+([^/]+/[^/]+?)(\.git)?$ ]]; then
     # raw.githubusercontent.com 404 on the suffixed form. Strip it.
     GH_PATH="${BASH_REMATCH[1]%.git}"
 else
-    GH_PATH="DraconDev/dracon-system-disk-process-guard-doctor"
+    GH_PATH="DraconDev/dracon-system"
     [[ "$REMOTE_URL" == *"github.com"* ]] || log "  remote '$REMOTE' ('$REMOTE_URL') is not a github.com remote; using the documented repo path for links"
 fi
 

@@ -251,9 +251,9 @@ test -f "$repo/dracon-system/release-notes-v0.1.1.md"
 # first, so this exercises the real previous-tag path, not the fallback)
 # and the utility-root unit URL.
 notes="$repo/dracon-system/release-notes-v0.1.1.md"
-grep -F 'https://github.com/DraconDev/dracon-system-disk-process-guard-doctor/compare/dracon-system-v0.1.0...dracon-system-v0.1.1' "$notes" >/dev/null \
+grep -F 'https://github.com/DraconDev/dracon-system/compare/dracon-system-v0.1.0...dracon-system-v0.1.1' "$notes" >/dev/null \
     || fail "compare link must use the fallback repo path and full TAG range"
-grep -F 'https://raw.githubusercontent.com/DraconDev/dracon-system-disk-process-guard-doctor/main/dracon-system-guard.service' "$notes" >/dev/null \
+grep -F 'https://raw.githubusercontent.com/DraconDev/dracon-system/main/dracon-system-guard.service' "$notes" >/dev/null \
     || fail "unit curl must hit the utility repo root"
 if grep -F "$work" "$notes" >/dev/null; then
     fail "GH_PATH leaked a fixture-local remote path into release links"
@@ -288,8 +288,8 @@ git -C "$repo2" config core.hooksPath /dev/null
 git -C "$repo2" config user.name fixture
 git -C "$repo2" config user.email fixture@example.test
 git init -q --bare "$work/gh.git"
-git -C "$repo2" remote add upstream https://github.com/DraconDev/dracon-system-disk-process-guard-doctor.git
-git -C "$repo2" config url."$work/gh.git".insteadOf https://github.com/DraconDev/dracon-system-disk-process-guard-doctor.git
+git -C "$repo2" remote add upstream https://github.com/DraconDev/dracon-system.git
+git -C "$repo2" config url."$work/gh.git".insteadOf https://github.com/DraconDev/dracon-system.git
 cp "$SCRIPT_DIR/release.sh" "$repo2/dracon-system/scripts/release.sh"
 cp "$SCRIPT_DIR/close-changelog.py" "$repo2/dracon-system/scripts/close-changelog.py"
 cp "$SCRIPT_DIR/verify-install.sh" "$repo2/dracon-system/scripts/verify-install.sh"

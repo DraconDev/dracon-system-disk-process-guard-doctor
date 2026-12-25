@@ -22,7 +22,7 @@
 set -euo pipefail
 
 REPO="${1:-$(git -C "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" rev-parse --show-toplevel)}"
-CANON="dracon-system-disk-process-guard-doctor"
+CANON="dracon-system"
 
 names=()
 while IFS= read -r line; do
