@@ -306,9 +306,11 @@ if [[ $ABORT -eq 1 ]]; then
     restored_version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CRATE_TOML" | head -1)"
     ws_lock="$(workspace_lockfile 2>/dev/null || true)"
     if [[ -n "$restored_version" && -n "$ws_lock" && "$ws_lock" != "$LOCKFILE" && -f "$ws_lock" ]]; then
-        set_lock_crate_version "$ws_lock" "$restored_version" \
-            && ok "workspace Cargo.lock reset to $CRATE_NAME@$restored_version" \
-            || warn "could not reset $CRATE_NAME in $ws_lock — run cargo check -p $CRATE_NAME"
+        if set_lock_crate_version "$ws_lock" "$restored_version"; then
+            ok "workspace Cargo.lock reset to $CRATE_NAME@$restored_version"
+        else
+            warn "could not reset $CRATE_NAME in $ws_lock — run cargo check -p $CRATE_NAME"
+        fi
     fi
     exit 0
 fi
