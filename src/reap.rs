@@ -233,7 +233,7 @@ pub(crate) fn swap_mb_from_status(pid_dir: &Path) -> u64 {
 }
 
 /// The executable a raw `/proc/<pid>/cmdline` names: the basename of
-/// argv[0].
+/// argv\[0\].
 ///
 /// ADDED 2026-10-23: the exempt list used to be matched as a substring of
 /// the WHOLE command line, so the token `chrome` matched
@@ -327,7 +327,7 @@ pub(crate) struct ProcEntry {
     pub(crate) comm: String,
     /// The full command line, NULs replaced by spaces.
     pub(crate) args: String,
-    /// The executable NAME (basename of argv[0]) — what the exempt list
+    /// The executable NAME (basename of argv\[0\]) — what the exempt list
     /// matches.
     pub(crate) exe: String,
 }
