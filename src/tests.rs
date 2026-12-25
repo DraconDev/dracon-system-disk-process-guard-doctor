@@ -5620,7 +5620,10 @@ fn automatic_nix_gc_runs_once_per_interval_and_survives_a_restart() {
     assert!(!admitted(&stamp, 24, false, true, hours(1)));
     assert!(!admitted(&stamp, 24, false, true, hours(23)));
     assert!(admitted(&stamp, 24, true, true, hours(1)), "critical disk");
-    assert!(admitted(&stamp, 0, false, true, hours(1)), "0 = no interval");
+    assert!(
+        admitted(&stamp, 0, false, true, hours(1)),
+        "0 = no interval"
+    );
     assert!(admitted(&stamp, 24, false, true, hours(25)), "due again");
 }
 
